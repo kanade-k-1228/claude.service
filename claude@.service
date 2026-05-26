@@ -1,0 +1,16 @@
+[Unit]
+Description=Claude Code (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h
+Environment=TERM=xterm-256color
+ExecStartPre=-/usr/bin/tmux kill-session -t claude:%i
+ExecStart=/usr/bin/tmux new-session -d -s claude:%i '%h/.local/bin/claude -c --remote-control claude:%i@%H --dangerously-skip-permissions'
+ExecStop=-/usr/bin/tmux kill-session -t claude:%i
+
+[Install]
+WantedBy=default.target
